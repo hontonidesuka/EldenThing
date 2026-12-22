@@ -3,6 +3,7 @@
 import { Game } from './game.js';
 import { ENEMIES, itemInfo } from './data.js';
 import { Renderer, TitleScene } from './render.js';
+import { DIRECTION_NAMES, TITLES, menuOptions } from './menu.js';
 import { iconUrl } from './sprites.js';
 import { playSound, setSound, soundOn, unlockAudio } from './audio.js';
 
@@ -86,8 +87,86 @@ function finish(next, wait) {
     }, wait);
 }
 
+// ---- The list of actions while an enemy is close ----
+
+let page = null; // null while exploring
+let options = [];
+let chosen = 0;
+
+function openPage(next) {
+    page = next;
+    options = next ? menuOptions(game, next) : [];
+    chosen = 0;
+    drawMenu();
+}
+
+/** After every action: open, update or close the list. */
+function updateMenu() {
+    const fighting = game.threats().length > 0;
+    if (fighting && !page) {
+        // Stop walking, so a held key cannot pick something by accident.
+        held.clear();
+        tapped = null;
+        padHeld = null;
+        queued = null;
+    }
+    if (fighting || page) openPage(fighting ? 'main' : null);
+}
+
+function choose(option) {
+    if (!option || screen !== 'play' || performance.now() < readyAt) return;
+    if (option.page) openPage(option.page);
+    else act(option.run);
+}
+
+/** Arrow keys and the pad: walk through the list, or pick a way to move. */
+function steer([dx, dy]) {
+    if (page === 'move') {
+        choose(options.find(o => o.direction?.[0] === dx && o.direction[1] === dy));
+        return;
+    }
+    const columns = getComputedStyle($('options')).gridTemplateColumns.split(' ').length;
+    const next = chosen + (columns > 1 ? dx + dy * columns : dy || dx);
+    if (next >= 0 && next < options.length) chosen = next;
+    drawMenu();
+}
+
+function drawMenu() {
+    $('menu').hidden = !page;
+    $('kit').hidden = !!page;
+    root.classList.toggle('fighting', !!page);
+    if (!page) return;
+    $('menu-title').textContent = TITLES[page];
+    const compass = page === 'move';
+    $('options').className = `options ${compass ? 'compass' : ''}`;
+    const buttons = options.map((option, index) => {
+        const text = element('span', { textContent: option.label });
+        if (option.detail) text.append(element('small', { textContent: option.detail }));
+        const button = element('button', { className: index === chosen && !compass ? 'chosen' : '' });
+        if (!compass) button.append(element('b', { textContent: index < 9 ? index + 1 : '' }));
+        if (option.icon) button.append(element('img', { src: iconUrl(option.icon), alt: '' }));
+        button.append(text);
+        button.addEventListener('click', () => choose(option));
+        return button;
+    });
+    if (compass) {
+        // Lay the ways out like a compass, with Back in the middle.
+        Object.keys(DIRECTION_NAMES).forEach(way => {
+            const [dx, dy] = way.split(',').map(Number);
+            const index = options.findIndex(o => o.direction?.join() === way);
+            const button = buttons[index] ?? element('button', { textContent: DIRECTION_NAMES[way], disabled: true });
+            button.style.gridArea = `${dy + 2} / ${dx + 2}`;
+            if (index < 0) buttons.push(button);
+        });
+        buttons[options.length - 1].style.gridArea = '2 / 2';
+    }
+    $('options').replaceChildren(...buttons);
+}
+
 /** Space: the first thing on offer here, or wait a turn. */
 function primary() {
+    // The list may have opened after this press was saved up.
+    if (page) return;
     const [first] = game.contextActions();
     if (first) game.interact(first);
     else game.wait();
@@ -172,6 +251,8 @@ function refresh() {
     }
     $('actions').replaceChildren(...buttons);
 
+    updateMenu();
+
     $('log').replaceChildren(...game.log.slice(-5).map(({ text, tone, turn }) =>
         element('li', { textContent: text, className: `${tone} ${turn < game.turn - 1 ? 'old' : ''}` })));
 }
@@ -206,6 +287,17 @@ addEventListener('keydown', event => {
             ({ title: begin, help: () => show(screenBeforeHelp), died: rise, won: () => show('play') })[screen]();
         }
         if (code === 'Escape' && screen === 'help') show(screenBeforeHelp);
+        return;
+    }
+    if (page) {
+        const number = /^(Digit|Numpad)([1-9])$/.exec(code)?.[2];
+        if (!DIRECTION_KEYS[code] && !confirm && !number && code !== 'Escape' && code !== 'Backspace') return;
+        event.preventDefault();
+        if (event.repeat) return;
+        if (DIRECTION_KEYS[code]) steer(DIRECTION_KEYS[code]);
+        else if (confirm) choose(options[page === 'move' ? options.length - 1 : chosen]);
+        else if (number) page !== 'move' && choose(options[number - 1]);
+        else openPage('main');
         return;
     }
     if (DIRECTION_KEYS[code]) {
@@ -264,16 +356,29 @@ const PAD = [
     ['↙', -1, 1, 'Down left'], ['↓', 0, 1, 'Down'], ['↘', 1, 1, 'Down right'],
 ];
 let padHeld = null;
+function pressPad(dx, dy) {
+    if (dx || dy) steer([dx, dy]);
+    else choose(options[page === 'move' ? options.length - 1 : chosen]);
+}
 for (const [symbol, dx, dy, label] of PAD) {
     const button = element('button', { textContent: symbol, ariaLabel: label });
     const press = () => (dx || dy ? () => game.move(dx, dy) : primary);
     button.addEventListener('pointerdown', () => {
         if (screen !== 'play') return;
-        act(press());
+        if (page) {
+            pressPad(dx, dy);
+            return;
+        }
+        // Set first: a fight that starts on this step must be able to stop the walk.
         if (dx || dy) padHeld = { dx, dy, since: performance.now() };
+        act(press());
     });
     // Keyboard and screen reader users trigger a click with no pointer.
-    button.addEventListener('click', event => event.detail === 0 && screen === 'play' && act(press()));
+    button.addEventListener('click', event => {
+        if (event.detail !== 0 || screen !== 'play') return;
+        if (page) pressPad(dx, dy);
+        else act(press());
+    });
     button.addEventListener('contextmenu', event => event.preventDefault());
     $('pad').append(button);
 }

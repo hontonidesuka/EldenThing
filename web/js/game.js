@@ -78,6 +78,11 @@ export class Game {
         return this.map.actors.filter(a => a !== actor && distance(a, actor) === 1);
     }
 
+    /** Creatures next to the player. While there are any, you choose from a list. */
+    threats() {
+        return this.dead ? [] : this.adjacentActors(this.player).filter(a => a.kind !== 'trader');
+    }
+
     freeTilesAround(centre, actor) {
         return this.neighbours(centre).filter(p => this.canEnter(this.map, p.x, p.y, actor));
     }

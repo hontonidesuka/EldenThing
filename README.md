@@ -12,13 +12,14 @@ Gather weapons and flasks around the house, slay the Furnace Golem, trade its re
 
 | Do this | Keys |
 | --- | --- |
-| Move, or attack by walking into an enemy | Arrow keys or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> |
+| Move | Arrow keys or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> |
 | Move diagonally | Hold two keys, or <kbd>Q</kbd><kbd>E</kbd><kbd>Z</kbd><kbd>C</kbd> |
 | Use a gate, trade, drink or wait | <kbd>Space</kbd> |
 | Use an item | <kbd>1</kbd> to <kbd>9</kbd>, or click it |
+| Choose from the list in a fight | Arrow keys and <kbd>Space</kbd>, <kbd>1</kbd> to <kbd>9</kbd>, or click |
 | Help, sound | <kbd>H</kbd>, <kbd>M</kbd> |
 
-On a phone, use the buttons under the picture. Enemies only move when you do.
+On a phone, use the buttons under the picture. The game is turn-based: enemies only move when you do. When one is next to you, a list of actions opens and the game waits for your choice.
 
 ## Two versions
 

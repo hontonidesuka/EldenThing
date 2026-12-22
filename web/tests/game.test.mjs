@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, newItem } from '../js/game.js';
+import { menuOptions } from '../js/menu.js';
 import { MAPS, itemInfo } from '../js/data.js';
 
 /** A repeatable random number generator. */
@@ -117,6 +118,21 @@ test('dying lets you rise with your things and restores the boss', () => {
     assert.equal(game.player.hp, game.player.maxHp);
     assert.equal(game.player.inventory.length, 1);
     assert.equal(lion.hp, lion.maxHp);
+});
+
+test('a list of actions is offered only while an enemy is close', () => {
+    const game = new Game(always);
+    assert.equal(game.threats().length, 0, 'the trader is no threat');
+    const golem = find(game, 'golem');
+    place(game, golem.x - 1, golem.y);
+    game.give(newItem('stunToken'));
+    game.give(newItem('knifeLifesteal'));
+    const labels = page => menuOptions(game, page).map(o => o.label);
+    assert.deepEqual(labels('main'), ['Attack Furnace Golem', 'Use an item', 'Change weapon', 'Move', 'Wait']);
+    assert.deepEqual(labels('items'), ['Stun Token', 'Back']);
+    assert.ok(!labels('move').includes('Right'));
+    menuOptions(game, 'main')[0].run();
+    assert.equal(golem.hp, golem.maxHp - 25);
 });
 
 // A simple bot: gathers the yard, then fights each boss. It checks that the

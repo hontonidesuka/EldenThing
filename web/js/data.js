@@ -106,13 +106,13 @@ export const WEAPONS = {
 };
 
 export const ITEMS = {
-    flaskHealing: { name: 'Flask of Healing', charges: 5, heal: 150, info: 'Restores 150 health.' },
-    flaskRejuvenation: { name: 'Flask of Rejuvenation', charges: 3, mana: 100, info: 'Restores 100 mana.' },
-    fragment: { name: 'Shadow Fragment', info: 'Refills health and mana, and raises their maximum. Adds 5 strength.' },
-    crimsonTear: { name: 'Crimson Tear', info: 'Heals 30 health a turn for 5 turns.' },
-    blastToken: { name: 'Blast Token', token: true, info: 'Hurls enemies next to you 3 tiles back. One use.' },
-    stunToken: { name: 'Stun Token', token: true, info: 'Stuns enemies next to you for 3 turns. One use.' },
-    arrowToken: { name: 'Arrow Token', token: true, info: 'Hits every enemy within 3 tiles. One use.' },
+    flaskHealing: { name: 'Flask of Healing', charges: 5, heal: 150, short: '+150 health', info: 'Restores 150 health.' },
+    flaskRejuvenation: { name: 'Flask of Rejuvenation', charges: 3, mana: 100, short: '+100 mana', info: 'Restores 100 mana.' },
+    fragment: { name: 'Shadow Fragment', short: 'full health, +5 strength', info: 'Refills health and mana, and raises their maximum. Adds 5 strength.' },
+    crimsonTear: { name: 'Crimson Tear', short: '+30 health for 5 turns', info: 'Heals 30 health a turn for 5 turns.' },
+    blastToken: { name: 'Blast Token', token: true, short: 'knock back 3 tiles', info: 'Hurls enemies next to you 3 tiles back. One use.' },
+    stunToken: { name: 'Stun Token', token: true, short: 'stun for 3 turns', info: 'Stuns enemies next to you for 3 turns. One use.' },
+    arrowToken: { name: 'Arrow Token', token: true, short: 'hit all within 3 tiles', info: 'Hits every enemy within 3 tiles. One use.' },
     remembranceGolem: { name: 'Remembrance of the Furnace Golem', keepsake: true, info: 'The Suspicious Trader wants this.' },
     remembranceLion: { name: 'Remembrance of the Dancing Lion', keepsake: true, info: 'The Suspicious Trader wants this.' },
 };
