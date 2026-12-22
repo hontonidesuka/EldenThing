@@ -1,4 +1,45 @@
-# FIT2099 Assignment (Semester 2, 2024)
+# Elden Thing
+
+A small turn-based adventure through ruined lands, playable in your browser.
+
+### [▶ Play it now](https://hontonidesuka.github.io/EldenThing/)
+
+[![A knight outside a stone house, with scattered items and the Furnace Golem nearby](docs/screenshot.png)](https://hontonidesuka.github.io/EldenThing/)
+
+## How to play
+
+Gather weapons and flasks around the house, slay the Furnace Golem, trade its remembrance for a better weapon, then find the Stage Front gate in Belurat and beat the Dancing Lion.
+
+| Do this | Keys |
+| --- | --- |
+| Move, or attack by walking into an enemy | Arrow keys or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> |
+| Move diagonally | Hold two keys, or <kbd>Q</kbd><kbd>E</kbd><kbd>Z</kbd><kbd>C</kbd> |
+| Use a gate, trade, drink or wait | <kbd>Space</kbd> |
+| Use an item | <kbd>1</kbd> to <kbd>9</kbd>, or click it |
+| Help, sound | <kbd>H</kbd>, <kbd>M</kbd> |
+
+On a phone, use the buttons under the picture. Enemies only move when you do.
+
+## Two versions
+
+- **`src/`** is the original Java game, played as text in a terminal. Its main class is `game.Application`.
+- **`web/`** is the browser version. It is a JavaScript rewrite with the same maps, items, enemies and special powers. Health, damage and spawn rates are retuned for a shorter game, and you rise again after dying. The numbers are all in `web/js/data.js`.
+
+To run the browser version on your computer, serve the `web` folder and open the address it prints:
+
+```bash
+npx serve web
+```
+
+To run its tests with Node.js 22 or newer:
+
+```bash
+node --test web/tests/*.test.mjs
+```
+
+---
+
+## FIT2099 Assignment (Semester 2, 2024)
 
 ```
 `7MM"""YMM  `7MMF'      `7MM"""Yb. `7MM"""YMM  `7MN.   `7MF'    MMP""MM""YMM `7MMF'  `7MMF'`7MMF'`7MN.   `7MF' .g8"""bgd  

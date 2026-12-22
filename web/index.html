@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Elden Thing</title>
+<meta name="claude:search" content="Elden Thing is a small turn-based pixel-art role-playing game. Explore ruined lands, gather weapons and flasks, fight the Furnace Golem and beat the Dancing Lion, using the keyboard or on-screen buttons. A dark fantasy roguelike with a golden tree on its title screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small turn-based pixel-art adventure. Gather your arms, slay the Furnace Golem and face the Dancing Lion.">
+<meta name="theme-color" content="#120d1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23120d1d' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23f4cb52' d='M2 1h4v1h1v2H5v3H3V4H1V2h1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game" data-screen="title">
+    <div class="stage">
+        <canvas id="canvas" width="320" height="208" aria-label="The game world"></canvas>
+
+        <div class="hud" id="hud">
+            <div class="bars">
+                <div class="bar health"><i id="hp-fill"></i><span id="hp-text"></span></div>
+                <div class="bar mana"><i id="mana-fill"></i><span id="mana-text"></span></div>
+                <div class="effects" id="effects"></div>
+            </div>
+            <p class="place"><strong id="place"></strong><span id="objective"></span></p>
+            <div class="boss" id="boss" hidden>
+                <span id="boss-name"></span>
+                <div class="bar health"><i id="boss-fill"></i></div>
+            </div>
+        </div>
+
+        <section class="overlay title" id="title">
+            <h1>Elden Thing</h1>
+            <div class="buttons">
+                <button id="start" class="gold">Begin</button>
+                <button id="help-open">How to play</button>
+            </div>
+        </section>
+
+        <section class="overlay card" id="help">
+            <h2>How to play</h2>
+            <dl>
+                <dt>Move</dt><dd>Arrow keys or WASD. Hold two for a diagonal, or use Q, E, Z and C. You can also click or tap where to go.</dd>
+                <dt>Fight</dt><dd>Walk into an enemy to attack it.</dd>
+                <dt>Act</dt><dd>Space picks the gold button: use a gate, trade, drink. With nothing to do, it waits a turn.</dd>
+                <dt>Items</dt><dd>Walk over things to take them. Press 1 to 9 or click a slot to use one.</dd>
+            </dl>
+            <p>Enemies only move when you do, so take your time.</p>
+            <div class="buttons"><button id="help-close" class="gold">Got it</button></div>
+        </section>
+
+        <section class="overlay end" id="died">
+            <h2>You died</h2>
+            <p>You keep everything you carry.</p>
+            <div class="buttons">
+                <button id="rise" class="gold">Rise again</button>
+                <button id="restart">Start over</button>
+            </div>
+        </section>
+
+        <section class="overlay end victory" id="won">
+            <h2>Lion felled</h2>
+            <p id="won-text"></p>
+            <div class="buttons">
+                <button id="roam" class="gold">Keep exploring</button>
+                <button id="again">Play again</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="panel">
+        <div class="pad" id="pad" role="group" aria-label="Move"></div>
+        <div class="kit">
+            <div class="actions" id="actions" role="group" aria-label="Actions"></div>
+            <div class="slots" id="slots" role="group" aria-label="Items"></div>
+            <p class="hint" id="hint"></p>
+        </div>
+        <ol class="log" id="log" aria-live="polite" aria-label="What happened"></ol>
+        <div class="tools">
+            <button id="help-button">Help</button>
+            <button id="sound" aria-pressed="true">Sound on</button>
+        </div>
+    </div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
